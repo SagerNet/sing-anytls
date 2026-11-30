@@ -541,12 +541,12 @@ func (s *session) writeFrame(command byte, streamID uint32, data []byte) error {
 	frame := buf.NewSize(frameOverhead + len(data))
 	putFrameHeader(frame.Extend(frameOverhead), command, streamID, len(data))
 	common.Must1(frame.Write(data))
-	s.conn.SetWriteDeadline(time.Now().Add(controlFrameWriteTimeout))
 	err := s.lockWrite()
 	if err != nil {
 		frame.Release()
 		return err
 	}
+	s.conn.SetWriteDeadline(time.Now().Add(controlFrameWriteTimeout))
 	err = s.writeLocked(frame)
 	if err == nil {
 		s.conn.SetWriteDeadline(time.Time{})
